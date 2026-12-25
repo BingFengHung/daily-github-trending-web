@@ -1,4 +1,9 @@
- const CACHE_NAME = 'docsify-pwa-v3';
+const CACHE_PREFIX = 'daily-github-trending-web-v';
+const CACHE_NAME = `${CACHE_PREFIX}4`;
+// Only migrate names actually used by this project in earlier releases.
+const LEGACY_CACHE_NAMES = new Set(['docsify-pwa-v1', 'docsify-pwa-v2', 'docsify-pwa-v3']);
+const isOwnedCache = name => LEGACY_CACHE_NAMES.has(name) ||
+  (name.startsWith(CACHE_PREFIX) && /^\d+$/.test(name.slice(CACHE_PREFIX.length)));
 const urlsToCache = [
   './',
   './index.html',
@@ -20,7 +25,7 @@ self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys().then(cacheNames => {
       return Promise.all(
-        cacheNames.filter(name => name !== CACHE_NAME).map(name => caches.delete(name))
+        cacheNames.filter(name => name !== CACHE_NAME && isOwnedCache(name)).map(name => caches.delete(name))
       );
     }).then(() => self.clients.claim())
   );
